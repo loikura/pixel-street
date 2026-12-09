@@ -1,7 +1,7 @@
 const stage = document.querySelector('.ratings-night-market');
 const page = document.querySelector('.ratings-page');
-const canvas = stage.querySelector('canvas');
-const ctx = canvas.getContext('2d');
+const canvas = stage?.querySelector('canvas');
+const ctx = canvas?.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const compactLayout = matchMedia('(max-width: 49.99rem)');
 
@@ -227,7 +227,7 @@ function drawRain(width, height, time, left, right) {
 }
 
 async function start() {
-  if (!ctx) return;
+  if (!ctx || !page) return;
   const [far, middle, facade, vendorOn, vendorOff, portrait] = await Promise.all([
     loadImage('far-buildings.png'),
     loadImage('back-buildings.png'),
@@ -335,7 +335,9 @@ async function start() {
 
   function sync() {
     cancelAnimationFrame(frame);
-    if (!document.hidden && !document.documentElement.dataset.routeCut) frame = requestAnimationFrame(draw);
+    if (document.hidden || document.documentElement.dataset.routeCut) return;
+    if (reducedMotion.matches) render(performance.now());
+    else frame = requestAnimationFrame(draw);
   }
 
   const resize = new ResizeObserver(() => {
